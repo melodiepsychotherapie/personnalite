@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventaires de Personnalité — Psychogramme</title>
+<style>
+:root {
+  --sauge: #818E71;
+  --sauge-light: #D8E8DA;
+  --vert-eau: #DCEDD1;
+  --creme: #FDF4E3;
+  --sable: #EDE0C8;
+  --brume: #F5F0E8;
+  --blanc-casse: #FDFCF8;
+  --or-chaud: #C8A96E;
+  --gris-chaud: #6B6560;
+  --nuit: #2C2010;
+  --blanc: #FFFFFF;
+  --neo-color: #257de0;
+  --tci-color: #00b894;
+  --mmpi-color: #f47230;
+  --surface: var(--blanc-casse);
+  --text-primary: var(--nuit);
+  --text-secondary: var(--gris-chaud);
+  --radius: 10px;
+  --shadow: 0 2px 12px rgba(44,32,16,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+  background: var(--brume);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-size: 15px;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+header {
+  text-align: center;
+  padding: 48px 20px 32px;
+  background: linear-gradient(135deg, var(--sauge) 0%, #6b7a5e 100%);
+  color: var(--blanc);
+  border-radius: 0 0 var(--radius) var(--radius);
+  margin-bottom: 32px;
+}
+header h1 { font-family: Georgia, serif; font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+header p { font-size: 15px; opacity: 0.9; font-style: italic; }
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+.tab-btn {
+  flex: 1; min-width: 140px;
+  padding: 12px 16px;
+  border: 2px solid var(--sable);
+  background: var(--blanc);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-family: Georgia, serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--gris-chaud);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.tab-btn:hover { background: var(--creme); }
+.tab-btn.active { background: var(--blanc); border-bottom-color: var(--blanc); color: var(--nuit); }
+.tab-btn[data-tab="neo"].active { border-top-color: var(--neo-color); }
+.tab-btn[data-tab="tci"].active { border-top-color: var(--tci-color); }
+.tab-btn[data-tab="mmpi"].active { border-top-color: var(--mmpi-color); }
+.tab-btn[data-tab="results"].active { border-top-color: var(--or-chaud); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.card {
+  background: var(--blanc);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card h2 {
+  font-family: Georgia, serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--nuit);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--sable);
+}
+.card h3 {
+  font-family: Georgia, serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--sauge);
+  margin: 16px 0 8px;
+}
+.info-box {
+  background: var(--creme);
+  border-left: 4px solid var(--or-chaud);
+  padding: 14px 16px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin: 12px 0;
+  font-size: 14px;
+  color: var(--gris-chaud);
+}
+.info-box strong { color: var(--nuit); }
+.q-group-title {
+  font-family: Georgia, serif;
+  font-size: 15px; font-weight: 700;
+  padding: 10px 16px;
+  margin: 16px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--blanc);
+}
+.q-group-title.neo { background: var(--neo-color); }
+.q-group-title.tci { background: var(--tci-color); }
+.q-group-title.mmpi { background: var(--mmpi-color); }
+.q-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--brume);
+  transition: background 0.15s;
+}
+.q-item:hover { background: var(--brume); }
+.q-item:nth-child(even) { background: rgba(237,229,208,0.15); }
+.q-item:nth-child(even):hover { background: var(--brume); }
+.q-num {
+  font-family: Georgia, serif; font-weight: 700;
+  color: var(--or-chaud);
+  min-width: 28px; text-align: right;
+  font-size: 14px;
+}
+.q-text { flex: 1; font-size: 14px; }
+.q-likert { display: flex; gap: 4px; }
+.q-likert label {
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; padding: 4px 6px;
+  border-radius: 6px; transition: background 0.15s;
+  font-size: 11px; color: var(--gris-chaud);
+}
+.q-likert label:hover { background: var(--sable); }
+.q-likert input[type="radio"] {
+  appearance: none; -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border: 2px solid var(--sable);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+.q-likert input[type="radio"]:checked {
+  border-color: var(--sauge);
+  background: var(--sauge);
+  box-shadow: inset 0 0 0 3px var(--blanc);
+}
+.q-likert input[type="radio"]:focus-visible {
+  outline: 2px solid var(--neo-color);
+  outline-offset: 2px;
+}
+.progress-bar {
+  width: 100%; height: 6px;
+  background: var(--brume);
+  border-radius: 3px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+  background: var(--sauge);
+}
+.progress-text { font-size: 13px; color: var(--gris-chaud); text-align: right; }
+.radar-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.radar-card {
+  background: var(--blanc);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  text-align: center;
+  flex: 1;
+  min-width: 260px;
+  max-width: 400px;
+}
+.radar-card h3 {
+  font-family: Georgia, serif;
+  font-size: 16px; margin-bottom: 12px;
+}
+.radar-card svg { max-width: 100%; height: auto; }
+.score-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--brume);
+}
+.score-label { width: 180px; font-size: 13px; font-weight: 600; }
+.score-bar-wrap { flex: 1; height: 18px; background: var(--brume); border-radius: 9px; position: relative; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 9px; transition: width 0.5s; }
+.score-val { width: 50px; text-align: right; font-weight: 700; font-size: 14px; }
+.interp-block {
+  background: var(--creme);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 8px 0;
+}
+.interp-block .level { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.interp-block .level.low { color: #257de0; }
+.interp-block .level.mid { color: var(--sauge); }
+.interp-block .level.high { color: var(--mmpi-color); }
+.interp-block .text { font-size: 14px; color: var(--gris-chaud); }
+.axis-card {
+  background: var(--blanc);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin: 16px 0;
+  border-left: 4px solid var(--sauge);
+}
+.axis-card h3 {
+  font-family: Georgia, serif;
+  color: var(--nuit);
+  margin-bottom: 8px;
+}
+.axis-mapping {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 8px 0 12px;
+}
+.axis-tag {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.axis-tag.neo { background: rgba(37,125,224,0.12); color: #1a5fa0; }
+.axis-tag.tci { background: rgba(0,184,148,0.12); color: #007a63; }
+.axis-tag.mmpi { background: rgba(244,114,48,0.12); color: #c45520; }
+.axis-reading { font-size: 14px; color: var(--gris-chaud); }
+.btn-results {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--sauge) 0%, #6b7a5e 100%);
+  color: var(--blanc);
+  border: none;
+  border-radius: var(--radius);
+  font-family: Georgia, serif;
+  font-size: 17px; font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  margin-top: 12px;
+}
+.btn-results:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(44,32,16,0.15); }
+.btn-results:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.disclaimer {
+  background: var(--creme);
+  border: 1px solid var(--or-chaud);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--gris-chaud);
+  margin: 20px 0;
+  text-align: center;
+}
+footer {
+  text-align: center;
+  padding: 24px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--gris-chaud);
+}
+.table-toggle {
+  font-size: 13px;
+  color: var(--sauge);
+  cursor: pointer;
+  text-decoration: underline;
+  display: inline-block;
+  margin: 8px 0;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.data-table th {
+  background: var(--sauge);
+  color: var(--blanc);
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+}
+.data-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--brume);
+}
+.data-table tr:nth-child(even) td { background: var(--brume); }
+.hidden { display: none; }
+@media print {
+  body { background: white; font-size: 12px; }
+  .tabs, .btn-results, #send-section, .table-toggle { display: none !important; }
+  .tab-panel { display: block !important; }
+  .card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+  .radar-card { break-inside: avoid; page-break-inside: avoid; }
+  header { background: var(--sauge) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .q-group-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .score-bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .axis-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .interp-block { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  footer { page-break-before: auto; }
+}
+@media (max-width: 600px) {
+  .q-item { flex-wrap: wrap; }
+  .q-text { width: 100%; }
+  .q-likert { width: 100%; justify-content: space-between; margin-top: 4px; }
+  .score-label { width: 120px; font-size: 12px; }
+  .radar-card { min-width: 100%; }
+  .tabs { gap: 2px; }
+  .tab-btn { font-size: 12px; padding: 10px 8px; min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Inventaires de Personnalité</h1>
+  <p>— Trois regards croisés sur soi —</p>
+</header>
+
+<div class="container">
+  <div class="disclaimer">
+    Ces inventaires sont des <strong>outils de réflexion</strong> à discuter en séance. Ils ne constituent pas des instruments diagnostiques validés.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="neo" onclick="showTab('neo')">① NEO PI-R</button>
+    <button class="tab-btn" data-tab="tci" onclick="showTab('tci')">② TCI-R</button>
+    <button class="tab-btn" data-tab="mmpi" onclick="showTab('mmpi')">③ MMPI-2</button>
+    <button class="tab-btn" data-tab="results" onclick="showTab('results')">Psychogramme</button>
+  </div>
+
+  <div id="panel-neo" class="tab-panel active">
+    <div class="card">
+      <h2>Inventaire inspiré du NEO PI-R</h2>
+      <div class="info-box">
+        <strong>Les cinq grands traits de personnalité</strong> (Costa & McCrae, 1992). Répondez spontanément sur une échelle de 1 (pas du tout d'accord) à 5 (tout à fait d'accord).
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-neo"></div></div>
+      <div class="progress-text" id="prog-neo-text">0 / 30</div>
+      <div id="neo-items"></div>
+    </div>
+  </div>
+
+  <div id="panel-tci" class="tab-panel">
+    <div class="card">
+      <h2>Inventaire inspiré du TCI-R</h2>
+      <div class="info-box">
+        <strong>Tempérament et caractère</strong> (Cloninger, 1993). Mêmes consignes : répondez de 1 à 5 selon ce qui vous correspond habituellement.
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-tci"></div></div>
+      <div class="progress-text" id="prog-tci-text">0 / 35</div>
+      <div id="tci-items"></div>
+    </div>
+  </div>
+
+  <div id="panel-mmpi" class="tab-panel">
+    <div class="card">
+      <h2>Inventaire inspiré du MMPI-2</h2>
+      <div class="info-box">
+        <strong>Équilibre psychologique et adaptation</strong> (d'après Hathaway & McKinley). Ce questionnaire reflète votre état actuel plutôt que des traits stables.
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-mmpi"></div></div>
+      <div class="progress-text" id="prog-mmpi-text">0 / 30</div>
+      <div id="mmpi-items"></div>
+    </div>
+  </div>
+
+  <div id="panel-results" class="tab-panel">
+    <div id="results-placeholder" class="card" style="text-align:center; padding:40px;">
+      <p style="font-size:16px; color:var(--gris-chaud);">Répondez aux trois inventaires, puis cliquez ci-dessous pour générer votre psychogramme.</p>
+      <button class="btn-results" id="btn-compute" onclick="computeResults()">Générer le psychogramme</button>
+    </div>
+    <div id="results-content" class="hidden">
+      <div class="radar-container" id="radar-charts"></div>
+      <div class="card" id="scores-neo"></div>
+      <div class="card" id="scores-tci"></div>
+      <div class="card" id="scores-mmpi"></div>
+      <div class="card" id="transversal"></div>
+      <div class="card">
+        <h2>Données brutes</h2>
+        <span class="table-toggle" onclick="document.getElementById('raw-table').classList.toggle('hidden')">Afficher / masquer le tableau</span>
+        <div id="raw-table" class="hidden"></div>
+      </div>
+      <div class="disclaimer">
+        Ce psychogramme a été élaboré à partir d'outils de réflexion. Il ne se substitue ni aux tests validés ni à un avis clinique individualisé.<br>
+        <strong>À discuter en séance avec votre psychothérapeute.</strong>
+      </div>
+      <div class="card" id="integrative-reading"></div>
+      <div class="card" id="send-section">
+        <h2>Transmettre vos résultats</h2>
+        <div class="info-box">
+          Vous pouvez envoyer ce psychogramme directement à votre psychothérapeute par e-mail, ou enregistrer la page en PDF.
+        </div>
+        <div style="margin:16px 0;">
+          <label style="font-weight:600; font-size:14px; display:block; margin-bottom:6px;">Votre prénom et nom</label>
+          <input type="text" id="sender-name" placeholder="Ex. : Marie Dupont" style="width:100%; padding:10px 14px; border:2px solid var(--sable); border-radius:var(--radius); font-size:14px; font-family:Arial; outline:none; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--sauge)'" onblur="this.style.borderColor='var(--sable)'">
+        </div>
+        <div style="margin:16px 0;">
+          <label style="font-weight:600; font-size:14px; display:block; margin-bottom:6px;">Message (facultatif)</label>
+          <textarea id="sender-message" rows="3" placeholder="Un commentaire, une question pour la séance…" style="width:100%; padding:10px 14px; border:2px solid var(--sable); border-radius:var(--radius); font-size:14px; font-family:Arial; resize:vertical; outline:none; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--sauge)'" onblur="this.style.borderColor='var(--sable)'"></textarea>
+        </div>
+        <button class="btn-results" onclick="sendByEmail()" style="margin-bottom:12px;">Envoyer par e-mail</button>
+        <button class="btn-results" onclick="window.print()" style="background:linear-gradient(135deg, var(--or-chaud) 0%, #a07a48 100%); margin-bottom:12px;">Enregistrer en PDF (impression)</button>
+        <div id="copy-feedback" style="display:none; background:var(--vert-eau); border-radius:var(--radius); padding:12px 16px; margin-top:12px; text-align:center; font-size:14px; color:var(--nuit);"></div>
+        <p style="font-size:12px; color:var(--gris-chaud); text-align:center; margin-top:12px;">Le bouton « Envoyer par e-mail » ouvre votre messagerie avec les résultats pré-remplis.<br>Le bouton « Enregistrer en PDF » ouvre la boîte de dialogue d'impression : choisissez « Enregistrer en PDF » comme destination.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>© Cabinet de psychothérapie – Siret : 948 116 967 00019</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const NEO = {
+  name: "NEO PI-R", color: "#257de0", max: 30,
+  dims: [
+    { key:"O", name:"Ouverture", items:[1,2,4,5,6], rev:[3] },
+    { key:"C", name:"Conscienciosité", items:[7,8,10,11,12], rev:[9] },
+    { key:"E", name:"Extraversion", items:[13,14,16,17,18], rev:[15] },
+    { key:"A", name:"Agréabilité", items:[19,20,22,23,24], rev:[21] },
+    { key:"N", name:"Névrosisme", items:[25,26,28,29,30], rev:[27] },
+  ],
+  questions: [
+    {n:1,t:"Je suis curieux(se) de découvrir de nouvelles idées, même si elles bousculent mes convictions.",g:"Ouverture"},
+    {n:2,t:"J’apprécie les activités artistiques ou créatives.",g:"Ouverture"},
+    {n:3,t:"Je préfère la routine aux expériences nouvelles.",g:"Ouverture"},
+    {n:4,t:"Je m’intéresse à des sujets variés, parfois éloignés de mon quotidien.",g:"Ouverture"},
+    {n:5,t:"Je suis sensible à la beauté d’un paysage, d’une musique ou d’une œuvre.",g:"Ouverture"},
+    {n:6,t:"J’aime explorer des points de vue différents du mien.",g:"Ouverture"},
+    {n:7,t:"J’organise mon emploi du temps avec soin.",g:"Conscienciosité"},
+    {n:8,t:"Quand je commence une tâche, je la mène à son terme.",g:"Conscienciosité"},
+    {n:9,t:"Il m’arrive souvent de remettre les choses à plus tard.",g:"Conscienciosité"},
+    {n:10,t:"Je suis attentif(ve) aux détails dans ce que je fais.",g:"Conscienciosité"},
+    {n:11,t:"Je me fixe des objectifs clairs et je m’y tiens.",g:"Conscienciosité"},
+    {n:12,t:"Mon espace de vie et de travail est généralement bien rangé.",g:"Conscienciosité"},
+    {n:13,t:"Je me sens à l’aise dans les situations sociales.",g:"Extraversion"},
+    {n:14,t:"J’aime être entouré(e) de beaucoup de personnes.",g:"Extraversion"},
+    {n:15,t:"Je préfère les activités calmes et solitaires aux sorties en groupe.",g:"Extraversion"},
+    {n:16,t:"Je prends facilement la parole en groupe.",g:"Extraversion"},
+    {n:17,t:"Je suis de nature enthousiaste et dynamique.",g:"Extraversion"},
+    {n:18,t:"Je recherche la compagnie des autres pour me ressourcer.",g:"Extraversion"},
+    {n:19,t:"Je fais confiance spontanément aux autres.",g:"Agréabilité"},
+    {n:20,t:"Je suis touché(e) par les difficultés d’autrui.",g:"Agréabilité"},
+    {n:21,t:"Il m’arrive d’être critique ou méfiant(e) envers les intentions des autres.",g:"Agréabilité"},
+    {n:22,t:"Je cherche à éviter les conflits.",g:"Agréabilité"},
+    {n:23,t:"Je suis prêt(e) à faire des compromis pour maintenir l’harmonie.",g:"Agréabilité"},
+    {n:24,t:"J’aime aider les autres, même si cela me demande un effort.",g:"Agréabilité"},
+    {n:25,t:"Je me fais facilement du souci.",g:"Névrosisme"},
+    {n:26,t:"Il m’arrive de me sentir submergé(e) par mes émotions.",g:"Névrosisme"},
+    {n:27,t:"Je reste calme même dans les situations stressantes.",g:"Névrosisme"},
+    {n:28,t:"Je suis sujet(te) à des changements d’humeur fréquents.",g:"Névrosisme"},
+    {n:29,t:"Je me sens souvent tendu(e) ou nerveux(se).",g:"Névrosisme"},
+    {n:30,t:"Les critiques me touchent profondément et durablement.",g:"Névrosisme"},
+  ],
+  interp: {
+    O:[{r:"6–13",l:"Faible",c:"low",t:"Vous privilégiez la stabilité, le concret et les repères connus. Pragmatique, vous préférez les solutions éprouvées."},{r:"14–22",l:"Modéré",c:"mid",t:"Vous alliez curiosité et ancrage, ouvert(e) aux idées nouvelles tout en conservant vos repères."},{r:"23–30",l:"Élevé",c:"high",t:"Forte curiosité intellectuelle et esthétique. Vous aimez la nouveauté et les approches non conventionnelles."}],
+    C:[{r:"6–13",l:"Faible",c:"low",t:"Flexible et spontané(e), vous préférez l’improvisation à la planification rigide."},{r:"14–22",l:"Modéré",c:"mid",t:"Équilibre entre structure et souplesse. Fiable sans être rigide."},{r:"23–30",l:"Élevé",c:"high",t:"Méthodique, persévérant(e) et orienté(e) vers vos objectifs. Attention au perfectionnisme."}],
+    E:[{r:"6–13",l:"Faible",c:"low",t:"Vous vous ressourcez dans le calme et la solitude. Préférence pour les échanges en petit comité."},{r:"14–22",l:"Modéré",c:"mid",t:"Vous naviguez avec aisance entre moments sociaux et temps de retrait."},{r:"23–30",l:"Élevé",c:"high",t:"Stimulé(e) par les interactions sociales et les environnements dynamiques."}],
+    A:[{r:"6–13",l:"Faible",c:"low",t:"Direct(e) et indépendant(e) dans vos jugements. L’enjeu : équilibre entre authenticité et considération."},{r:"14–22",l:"Modéré",c:"mid",t:"Vous conciliez empathie et affirmation de soi. Vous savez dire non tout en maintenant le lien."},{r:"23–30",l:"Élevé",c:"high",t:"Très attentif(ve) aux besoins des autres, empathique et coopératif(ve). Veillez à ne pas vous oublier."}],
+    N:[{r:"6–13",l:"Faible",c:"low",t:"Bonne stabilité émotionnelle. Vous gérez le stress avec calme et recul."},{r:"14–22",l:"Modéré",c:"mid",t:"Émotions variées d’intensité modérée. Réactivité normale et adaptée."},{r:"23–30",l:"Élevé",c:"high",t:"Très réactif(ve) émotionnellement. Cette sensibilité témoigne de profondeur mais peut nécessiter des stratégies de régulation."}],
+  }
+};
+
+const TCI = {
+  name: "TCI-R", color: "#00b894", max: 25,
+  dims: [
+    { key:"NS", name:"Recherche de nouveauté", items:[1,2,3,4,5], rev:[] },
+    { key:"HA", name:"Évitement du danger", items:[6,7,8,9,10], rev:[] },
+    { key:"RD", name:"Dépendance récompense", items:[11,12,13,14,15], rev:[] },
+    { key:"P", name:"Persistance", items:[16,17,18,19,20], rev:[] },
+    { key:"SD", name:"Autodétermination", items:[21,22,23,24,25], rev:[] },
+    { key:"CO", name:"Coopération", items:[26,27,28,29,30], rev:[] },
+    { key:"ST", name:"Transcendance", items:[31,32,33,34,35], rev:[] },
+  ],
+  questions: [
+    {n:1,t:"J’agis souvent de manière impulsive, sans réfléchir aux conséquences.",g:"Recherche de nouveauté"},
+    {n:2,t:"J’ai besoin de variété et de stimulation pour ne pas m’ennuyer.",g:"Recherche de nouveauté"},
+    {n:3,t:"Je suis attiré(e) par les situations excitantes, même risquées.",g:"Recherche de nouveauté"},
+    {n:4,t:"Je m’emporte facilement, mais je me calme vite.",g:"Recherche de nouveauté"},
+    {n:5,t:"J’ai du mal à résister à la tentation quand quelque chose me plaît.",g:"Recherche de nouveauté"},
+    {n:6,t:"J’ai tendance à anticiper les problèmes et à m’en inquiéter.",g:"Évitement du danger"},
+    {n:7,t:"Je me fatigue facilement et j’ai besoin de plus de temps pour récupérer.",g:"Évitement du danger"},
+    {n:8,t:"Je me sens mal à l’aise face à l’inconnu ou aux situations nouvelles.",g:"Évitement du danger"},
+    {n:9,t:"Je suis facilement découragé(e) par les critiques ou les obstacles.",g:"Évitement du danger"},
+    {n:10,t:"Je préfère ne rien entreprendre plutôt que risquer un échec.",g:"Évitement du danger"},
+    {n:11,t:"Je suis très sensible aux marques d’affection et de reconnaissance.",g:"Dépendance récompense"},
+    {n:12,t:"Je me sens blessé(e) quand on me rejette ou qu’on m’ignore.",g:"Dépendance récompense"},
+    {n:13,t:"J’ai besoin de contacts chaleureux et proches avec les autres.",g:"Dépendance récompense"},
+    {n:14,t:"Je fais beaucoup pour plaire aux personnes qui comptent pour moi.",g:"Dépendance récompense"},
+    {n:15,t:"Je me confie facilement aux personnes de confiance.",g:"Dépendance récompense"},
+    {n:16,t:"Quand je me fixe un objectif, rien ne peut m’arrêter.",g:"Persistance"},
+    {n:17,t:"Je suis capable de fournir un effort soutenu sur une longue période.",g:"Persistance"},
+    {n:18,t:"Je suis perfectionniste : je veux toujours faire mieux.",g:"Persistance"},
+    {n:19,t:"Je ne renonce pas facilement, même face à des obstacles importants.",g:"Persistance"},
+    {n:20,t:"J’aime aller au bout de ce que j’entreprends, quoi qu’il en coûte.",g:"Persistance"},
+    {n:21,t:"J’assume la responsabilité de mes choix et de leurs conséquences.",g:"Autodétermination"},
+    {n:22,t:"Je sais clairement ce que je veux dans la vie.",g:"Autodétermination"},
+    {n:23,t:"Je me sens capable de résoudre la plupart des problèmes que je rencontre.",g:"Autodétermination"},
+    {n:24,t:"J’agis en accord avec mes valeurs, même sous la pression sociale.",g:"Autodétermination"},
+    {n:25,t:"Je sais m’adapter quand mes plans doivent changer.",g:"Autodétermination"},
+    {n:26,t:"Je respecte les droits et opinions des autres, même en désaccord.",g:"Coopération"},
+    {n:27,t:"J’éprouve de la compassion pour les personnes en difficulté.",g:"Coopération"},
+    {n:28,t:"Je pardonne facilement aux personnes qui m’ont blessé(e).",g:"Coopération"},
+    {n:29,t:"Je préfère la collaboration à la compétition.",g:"Coopération"},
+    {n:30,t:"Je suis tolérant(e) envers les défauts des autres.",g:"Coopération"},
+    {n:31,t:"Il m’arrive de ressentir un sentiment de connexion profonde avec le monde.",g:"Transcendance"},
+    {n:32,t:"J’ai le sentiment que ma vie a un sens qui dépasse mes intérêts personnels.",g:"Transcendance"},
+    {n:33,t:"Je suis touché(e) par la beauté de la nature de manière intense.",g:"Transcendance"},
+    {n:34,t:"J’ai parfois des intuitions fortes que je ne peux pas expliquer.",g:"Transcendance"},
+    {n:35,t:"Je crois qu’il existe quelque chose de plus grand que soi.",g:"Transcendance"},
+  ],
+  interp: {
+    NS:[{r:"5–11",l:"Faible",c:"low",t:"Réfléchi(e), posé(e) et peu impulsif(ve). Prudence et stabilité."},{r:"12–18",l:"Modéré",c:"mid",t:"Équilibre entre curiosité et prudence. Risques mesurés."},{r:"19–25",l:"Élevé",c:"high",t:"Attiré(e) par la nouveauté et l’excitation. Énergie exploratrice à canaliser."}],
+    HA:[{r:"5–11",l:"Faible",c:"low",t:"Optimisme et assurance face à l’incertitude. Confiance motrice."},{r:"12–18",l:"Modéré",c:"mid",t:"Prudence raisonnable sans paralysie. Évaluation équilibrée des risques."},{r:"19–25",l:"Élevé",c:"high",t:"Très sensible aux signaux de danger. Vigilance protectrice mais possiblement anxiogène."}],
+    RD:[{r:"5–11",l:"Faible",c:"low",t:"Indépendant(e) affectivement, peu influencé(e) par l’approbation des autres."},{r:"12–18",l:"Modéré",c:"mid",t:"Lien social apprécié sans dépendance excessive. Attachement avec autonomie."},{r:"19–25",l:"Élevé",c:"high",t:"Très sensible au lien affectif et à l’approbation. Vulnérabilité possible au rejet."}],
+    P:[{r:"5–11",l:"Faible",c:"low",t:"Flexible, capable de lâcher prise. La souplesse peut parfois limiter la persévérance."},{r:"12–18",l:"Modéré",c:"mid",t:"Persévérant(e) quand l’enjeu en vaut la peine. Dosage discerné des efforts."},{r:"19–25",l:"Élevé",c:"high",t:"Très déterminé(e) et tenace. Force considérable, risque d’épuisement si non régulée."}],
+    SD:[{r:"5–11",l:"Faible",c:"low",t:"Difficulté à définir ses buts ou assumer ses choix. Travail sur l’identité personnelle utile."},{r:"12–18",l:"Modéré",c:"mid",t:"Sens raisonnable de sa direction de vie. Fidélité aux valeurs avec adaptabilité."},{r:"19–25",l:"Élevé",c:"high",t:"Vision claire de soi. Choix pleinement assumés. Facteur de résilience."}],
+    CO:[{r:"5–11",l:"Faible",c:"low",t:"Centré(e) sur ses propres intérêts. Exploration de la confiance relationnelle bénéfique."},{r:"12–18",l:"Modéré",c:"mid",t:"Empathique et coopératif(ve) avec des limites posées."},{r:"19–25",l:"Élevé",c:"high",t:"Profondément empathique et tolérant(e). Veiller à ne pas s’effacer."}],
+    ST:[{r:"5–11",l:"Faible",c:"low",t:"Ancré(e) dans le concret et le rationnel. Ressource de praticité."},{r:"12–18",l:"Modéré",c:"mid",t:"Ouvert(e) à une certaine forme de sens au-delà du quotidien."},{r:"19–25",l:"Élevé",c:"high",t:"Animé(e) par un sentiment profond de sens ou de spiritualité. Ressource dans les moments difficiles."}],
+  }
+};
+
+const MMPI = {
+  name: "MMPI-2", color: "#f47230", max: 25,
+  dims: [
+    { key:"BE", name:"Bien-être émotionnel", items:[2,4], rev:[1,3,5] },
+    { key:"RI", name:"Relations interpersonnelles", items:[6,7,10], rev:[8,9] },
+    { key:"RE", name:"Régulation émotionnelle", items:[12,14], rev:[11,13,15] },
+    { key:"IS", name:"Image de soi", items:[16,18,20], rev:[17,19] },
+    { key:"AS", name:"Adaptation / coping", items:[21,22,23,25], rev:[24] },
+    { key:"RC", name:"Connexion corps-esprit", items:[27,28,30], rev:[26,29] },
+  ],
+  questions: [
+    {n:1,t:"Je me sens triste ou abattu(e) la plupart du temps.",g:"Bien-être émotionnel"},
+    {n:2,t:"Je me réveille le matin avec le sentiment d’être reposé(e) et prêt(e) pour la journée.",g:"Bien-être émotionnel"},
+    {n:3,t:"J’ai perdu l’intérêt pour des activités qui me plaisaient auparavant.",g:"Bien-être émotionnel"},
+    {n:4,t:"Dans l’ensemble, je suis satisfait(e) de ma vie actuelle.",g:"Bien-être émotionnel"},
+    {n:5,t:"Il m’arrive de me sentir envahi(e) par l’anxiété sans raison apparente.",g:"Bien-être émotionnel"},
+    {n:6,t:"Je me sens à l’aise pour demander de l’aide quand j’en ai besoin.",g:"Relations interpersonnelles"},
+    {n:7,t:"J’ai des relations proches dans lesquelles je me sens en sécurité.",g:"Relations interpersonnelles"},
+    {n:8,t:"J’ai l’impression que les autres me comprennent difficilement.",g:"Relations interpersonnelles"},
+    {n:9,t:"Je me sens souvent seul(e), même entouré(e) de personnes.",g:"Relations interpersonnelles"},
+    {n:10,t:"Je fais confiance aux personnes proches de moi.",g:"Relations interpersonnelles"},
+    {n:11,t:"J’ai parfois des réactions disproportionnées par rapport à la situation.",g:"Régulation émotionnelle"},
+    {n:12,t:"Je parviens à maîtriser mes émotions même quand je suis très contrarié(e).",g:"Régulation émotionnelle"},
+    {n:13,t:"Il m’arrive de faire des choses que je regrette ensuite.",g:"Régulation émotionnelle"},
+    {n:14,t:"Je sais prendre du recul avant de réagir dans une situation tendue.",g:"Régulation émotionnelle"},
+    {n:15,t:"Mes émotions changent rapidement et de manière imprévisible.",g:"Régulation émotionnelle"},
+    {n:16,t:"J’ai une bonne opinion de moi-même dans l’ensemble.",g:"Image de soi"},
+    {n:17,t:"Je me sens souvent inférieur(e) aux autres.",g:"Image de soi"},
+    {n:18,t:"Je suis à l’aise avec qui je suis, avec mes forces et mes limites.",g:"Image de soi"},
+    {n:19,t:"J’ai l’impression de ne pas être à la hauteur de ce qu’on attend de moi.",g:"Image de soi"},
+    {n:20,t:"Je connais mes qualités et j’en tire parti.",g:"Image de soi"},
+    {n:21,t:"Je m’adapte facilement aux changements dans ma vie.",g:"Adaptation / coping"},
+    {n:22,t:"Je fais face aux difficultés de manière constructive.",g:"Adaptation / coping"},
+    {n:23,t:"J’ai des stratégies efficaces pour gérer mon stress.",g:"Adaptation / coping"},
+    {n:24,t:"Face à un problème, j’ai tendance à éviter plutôt qu’à affronter.",g:"Adaptation / coping"},
+    {n:25,t:"Je me sens capable d’influencer positivement le cours de ma vie.",g:"Adaptation / coping"},
+    {n:26,t:"J’ai souvent des douleurs physiques (maux de tête, tensions) sans explication médicale.",g:"Connexion corps-esprit"},
+    {n:27,t:"Mon sommeil est généralement de bonne qualité.",g:"Connexion corps-esprit"},
+    {n:28,t:"Je suis attentif(ve) aux signaux de mon corps et j’en prends soin.",g:"Connexion corps-esprit"},
+    {n:29,t:"Le stress se manifeste chez moi par des symptômes physiques.",g:"Connexion corps-esprit"},
+    {n:30,t:"Je prends soin de ma santé physique de manière régulière.",g:"Connexion corps-esprit"},
+  ],
+  interp: {
+    BE:[{r:"5–11",l:"Faible",c:"low",t:"Période émotionnellement éprouvante. Signes d’abattement ou d’anxiété présents. Important d’en parler en séance."},{r:"12–18",l:"Modéré",c:"mid",t:"Bien-être globalement préservé avec fluctuations normales."},{r:"19–25",l:"Élevé",c:"high",t:"Bon équilibre émotionnel. Satisfaction de vie et capacité à faire face."}],
+    RI:[{r:"5–11",l:"Faible",c:"low",t:"Relations source d’insécurité ou de solitude. Explorer les schémas relationnels en séance."},{r:"12–18",l:"Modéré",c:"mid",t:"Liens globalement satisfaisants avec quelques zones d’inconfort."},{r:"19–25",l:"Élevé",c:"high",t:"Relations de qualité, sécurisantes et nourrissantes."}],
+    RE:[{r:"5–11",l:"Faible",c:"low",t:"La gestion des émotions représente un défi significatif. Stratégies de régulation à travailler."},{r:"12–18",l:"Modéré",c:"mid",t:"Gestion émotionnelle acceptable avec débordements occasionnels."},{r:"19–25",l:"Élevé",c:"high",t:"Bonne maîtrise émotionnelle. Recul et réflexion même sous tension."}],
+    IS:[{r:"5–11",l:"Faible",c:"low",t:"Estime de soi fragilisée. Travail sur les schémas précoces pertinent."},{r:"12–18",l:"Modéré",c:"mid",t:"Image nuancée de soi avec conscience des forces et limites."},{r:"19–25",l:"Élevé",c:"high",t:"Image positive et réaliste de soi. Bonne connaissance de ses ressources."}],
+    AS:[{r:"5–11",l:"Faible",c:"low",t:"Stratégies d’adaptation insuffisantes. Évitement ou sentiment d’impuissance dominant."},{r:"12–18",l:"Modéré",c:"mid",t:"Stratégies fonctionnelles avec quelques difficultés situationnelles."},{r:"19–25",l:"Élevé",c:"high",t:"Bonne capacité d’adaptation. Stratégies efficaces et sentiment d’agentivité."}],
+    RC:[{r:"5–11",l:"Faible",c:"low",t:"Le stress se manifeste fortement dans le corps. Somatisation à explorer (relaxation, pleine conscience)."},{r:"12–18",l:"Modéré",c:"mid",t:"Attention globale au corps avec quelques manifestations somatiques du stress."},{r:"19–25",l:"Élevé",c:"high",t:"Bonne conscience corporelle. Le stress se traduit peu physiquement."}],
+  }
+};
+
+const TRANSVERSAL = [
+  { axis:"Stabilité émotionnelle",
+    neo:{dim:"N",label:"Névrosisme (inversé)"},
+    tci:{dim:"HA",label:"Évitement du danger (inversé)"},
+    mmpi:[{dim:"BE",label:"Bien-être émotionnel"},{dim:"RE",label:"Régulation émotionnelle"}],
+    reading:"Un score élevé en Névrosisme et en Évitement du danger, associé à un score faible en Bien-être émotionnel et Régulation émotionnelle, dessine un profil de vulnérabilité émotionnelle qui peut constituer un axe central de travail thérapeutique."
+  },
+  { axis:"Ouverture relationnelle",
+    neo:{dim:"E+A",label:"Extraversion + Agréabilité"},
+    tci:{dim:"RD+CO",label:"Dép. récompense + Coopération"},
+    mmpi:[{dim:"RI",label:"Relations interpersonnelles"}],
+    reading:"La convergence de ces dimensions renseigne sur le style relationnel. Des écarts entre inventaires invitent à explorer des tensions internes (besoin élevé de lien mais faible confiance, par exemple)."
+  },
+  { axis:"Autodétermination et maîtrise",
+    neo:{dim:"C",label:"Conscienciosité"},
+    tci:{dim:"SD+P",label:"Autodétermination + Persistance"},
+    mmpi:[{dim:"AS",label:"Adaptation"},{dim:"IS",label:"Image de soi"}],
+    reading:"Ces dimensions convergent vers la question de l’agentivité : la personne se sent-elle capable d’agir sur sa vie ? Un profil élevé est un facteur de résilience (Bandura)."
+  },
+  { axis:"Sensibilité et profondeur",
+    neo:{dim:"O",label:"Ouverture"},
+    tci:{dim:"ST",label:"Transcendance"},
+    mmpi:[{dim:"RC",label:"Connexion corps-esprit"}],
+    reading:"Ce regroupement relie curiosité intellectuelle, sens existentiel et écoute du corps. Un profil élevé peut indiquer une personne très connectée à son expérience interne — ressource et vulnérabilité."
+  },
+];
+
+// ═══════════════════════════════════════════
+// RENDER QUESTIONNAIRES
+// ═══════════════════════════════════════════
+function renderQuestions(inv, containerId, prefix, cssClass) {
+  var container = document.getElementById(containerId);
+  var currentGroup = "";
+  var html = "";
+  inv.questions.forEach(function(q) {
+    if (q.g !== currentGroup) {
+      currentGroup = q.g;
+      html += '<div class="q-group-title ' + cssClass + '">' + currentGroup + '</div>';
+    }
+    html += '<div class="q-item">' +
+      '<span class="q-num">' + q.n + '</span>' +
+      '<span class="q-text">' + esc(q.t) + '</span>' +
+      '<div class="q-likert">';
+    for (var v = 1; v <= 5; v++) {
+      html += '<label><input type="radio" name="' + prefix + '_' + q.n + '" value="' + v + '" onchange="updateProgress(\'' + prefix + '\',' + inv.questions.length + ')"><span>' + v + '</span></label>';
+    }
+    html += '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+function esc(s) {
+  var d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function updateProgress(prefix, total) {
+  var answered = document.querySelectorAll('input[name^="' + prefix + '_"]:checked').length;
+  var pct = Math.round(answered / total * 100);
+  document.getElementById("prog-" + prefix).style.width = pct + "%";
+  document.getElementById("prog-" + prefix + "-text").textContent = answered + " / " + total;
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+function showTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+  document.querySelector('.tab-btn[data-tab="' + tab + '"]').classList.add("active");
+  document.getElementById("panel-" + tab).classList.add("active");
+}
+
+// ═══════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════
+function getAnswer(prefix, num) {
+  var el = document.querySelector('input[name="' + prefix + '_' + num + '"]:checked');
+  return el ? parseInt(el.value) : null;
+}
+
+function scoreInventory(inv, prefix) {
+  var scores = {};
+  var complete = true;
+  inv.dims.forEach(function(d) {
+    var total = 0;
+    var allItems = d.items.concat(d.rev);
+    allItems.forEach(function(i) {
+      var v = getAnswer(prefix, i);
+      if (v === null) { complete = false; return; }
+      if (d.rev.indexOf(i) !== -1) {
+        total += (6 - v);
+      } else {
+        total += v;
+      }
+    });
+    scores[d.key] = total;
+  });
+  return { scores: scores, complete: complete };
+}
+
+function getLevel(score, max) {
+  var pct = score / max;
+  if (pct <= 0.43) return "low";
+  if (pct <= 0.73) return "mid";
+  return "high";
+}
+
+function getInterpIdx(score, max) {
+  var pct = score / max;
+  if (pct <= 0.43) return 0;
+  if (pct <= 0.73) return 1;
+  return 2;
+}
+
+// ═══════════════════════════════════════════
+// RADAR CHART (SVG)
+// ═══════════════════════════════════════════
+function drawRadar(dims, scores, max, color, title) {
+  var size = 280;
+  var cx = size / 2, cy = size / 2;
+  var R = 110;
+  var n = dims.length;
+  var angleStep = (2 * Math.PI) / n;
+  var startAngle = -Math.PI / 2;
+
+  function polar(i, r) {
+    var a = startAngle + i * angleStep;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + '">';
+
+  [0.25, 0.5, 0.75, 1].forEach(function(f) {
+    var r = R * f;
+    var pts = [];
+    for (var i = 0; i < n; i++) pts.push(polar(i, r).join(","));
+    svg += '<polygon points="' + pts.join(" ") + '" fill="none" stroke="#e0ddd5" stroke-width="1"/>';
+  });
+
+  for (var i = 0; i < n; i++) {
+    var p = polar(i, R);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#e0ddd5" stroke-width="1"/>';
+  }
+
+  var dataPts = [];
+  dims.forEach(function(d, i) {
+    var val = (scores[d.key] || 0) / max;
+    dataPts.push(polar(i, R * val));
+  });
+  svg += '<polygon points="' + dataPts.map(function(p){return p.join(",");}).join(" ") + '" fill="' + color + '" fill-opacity="0.15" stroke="' + color + '" stroke-width="2"/>';
+
+  dims.forEach(function(d, i) {
+    var val = (scores[d.key] || 0) / max;
+    var dp = polar(i, R * val);
+    svg += '<circle cx="' + dp[0] + '" cy="' + dp[1] + '" r="4" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
+
+    var lp = polar(i, R + 22);
+    var anchor = lp[0] < cx - 5 ? "end" : lp[0] > cx + 5 ? "start" : "middle";
+    var shortName = d.name.length > 16 ? d.name.substring(0, 15) + "…" : d.name;
+    svg += '<text x="' + lp[0] + '" y="' + lp[1] + '" text-anchor="' + anchor + '" dominant-baseline="central" font-size="11" font-family="Arial" fill="#6B6560">' + esc(shortName) + '</text>';
+
+    var vp = polar(i, R * val + 14);
+    svg += '<text x="' + vp[0] + '" y="' + vp[1] + '" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" font-family="Arial" fill="' + color + '">' + scores[d.key] + '</text>';
+  });
+
+  svg += "</svg>";
+  return svg;
+}
+
+// ═══════════════════════════════════════════
+// COMPUTE & DISPLAY RESULTS
+// ═══════════════════════════════════════════
+function computeResults() {
+  var neoResult = scoreInventory(NEO, "neo");
+  var tciResult = scoreInventory(TCI, "tci");
+  var mmpiResult = scoreInventory(MMPI, "mmpi");
+
+  var missing = [];
+  if (!neoResult.complete) missing.push("NEO PI-R");
+  if (!tciResult.complete) missing.push("TCI-R");
+  if (!mmpiResult.complete) missing.push("MMPI-2");
+  if (missing.length > 0) {
+    alert("Veuillez compléter tous les items avant de générer le psychogramme.\n\nInventaire(s) incomplet(s) : " + missing.join(", "));
+    return;
+  }
+
+  document.getElementById("results-placeholder").classList.add("hidden");
+  document.getElementById("results-content").classList.remove("hidden");
+
+  var radarHTML = '<div class="radar-card"><h3 style="color:' + NEO.color + '">NEO PI-R — Traits</h3>' + drawRadar(NEO.dims, neoResult.scores, NEO.max, NEO.color, "NEO PI-R") + '</div>' +
+    '<div class="radar-card"><h3 style="color:' + TCI.color + '">TCI-R — Tempérament & Caractère</h3>' + drawRadar(TCI.dims, tciResult.scores, TCI.max, TCI.color, "TCI-R") + '</div>' +
+    '<div class="radar-card"><h3 style="color:' + MMPI.color + '">MMPI-2 — Équilibre actuel</h3>' + drawRadar(MMPI.dims, mmpiResult.scores, MMPI.max, MMPI.color, "MMPI-2") + '</div>';
+  document.getElementById("radar-charts").innerHTML = radarHTML;
+
+  renderScoreSection("scores-neo", NEO, neoResult.scores);
+  renderScoreSection("scores-tci", TCI, tciResult.scores);
+  renderScoreSection("scores-mmpi", MMPI, mmpiResult.scores);
+  renderTransversal(neoResult.scores, tciResult.scores, mmpiResult.scores);
+  renderIntegrativeReading(neoResult.scores, tciResult.scores, mmpiResult.scores);
+  renderDataTable(neoResult.scores, tciResult.scores, mmpiResult.scores);
+
+  window._lastScores = { neo: neoResult.scores, tci: tciResult.scores, mmpi: mmpiResult.scores };
+}
+
+function renderScoreSection(containerId, inv, scores) {
+  var el = document.getElementById(containerId);
+  var html = '<h2 style="border-bottom-color:' + inv.color + '">' + inv.name + '</h2>';
+
+  inv.dims.forEach(function(d) {
+    var score = scores[d.key];
+    var pct = Math.round(score / inv.max * 100);
+    var idx = getInterpIdx(score, inv.max);
+    var interp = inv.interp[d.key][idx];
+
+    html += '<div class="score-row">' +
+      '<span class="score-label">' + esc(d.name) + '</span>' +
+      '<div class="score-bar-wrap"><div class="score-bar-fill" style="width:' + pct + '%; background:' + inv.color + ';"></div></div>' +
+      '<span class="score-val" style="color:' + inv.color + '">' + score + '/' + inv.max + '</span>' +
+      '</div>' +
+      '<div class="interp-block"><div class="level ' + interp.c + '">' + interp.l + ' (' + interp.r + ')</div>' +
+      '<div class="text">' + esc(interp.t) + '</div></div>';
+  });
+
+  el.innerHTML = html;
+}
+
+function renderTransversal(neoS, tciS, mmpiS) {
+  var el = document.getElementById("transversal");
+  var html = '<h2>Lecture transversale</h2>' +
+    '<p style="color:var(--gris-chaud); margin-bottom:16px; font-size:14px;">Croisement des trois inventaires autour de quatre axes de convergence.</p>';
+
+  TRANSVERSAL.forEach(function(ax) {
+    var neoVal, tciVal, mmpiVal;
+
+    if (ax.neo.dim.indexOf("+") !== -1) {
+      var keys = ax.neo.dim.split("+");
+      neoVal = keys.reduce(function(s,k){return s + neoS[k];}, 0) / keys.length;
+    } else {
+      neoVal = neoS[ax.neo.dim];
+    }
+
+    if (ax.axis === "Stabilité émotionnelle") {
+      neoVal = NEO.max - neoVal;
+      tciVal = TCI.max - tciS[ax.tci.dim];
+    } else {
+      if (ax.tci.dim.indexOf("+") !== -1) {
+        var tkeys = ax.tci.dim.split("+");
+        tciVal = tkeys.reduce(function(s,k){return s + tciS[k];}, 0) / tkeys.length;
+      } else {
+        tciVal = tciS[ax.tci.dim];
+      }
+    }
+
+    mmpiVal = ax.mmpi.reduce(function(s, m){return s + mmpiS[m.dim];}, 0) / ax.mmpi.length;
+
+    var neoMax = NEO.max;
+    var tciMax = TCI.max;
+    var mmpiMax = MMPI.max;
+
+    var neoPct = Math.round(neoVal / neoMax * 100);
+    var tciPct = Math.round(tciVal / tciMax * 100);
+    var mmpiPct = Math.round(mmpiVal / mmpiMax * 100);
+    var avgPct = Math.round((neoPct + tciPct + mmpiPct) / 3);
+
+    var spread = Math.max(neoPct, tciPct, mmpiPct) - Math.min(neoPct, tciPct, mmpiPct);
+    var convergence = spread < 20 ? "Convergence" : spread < 35 ? "Nuance" : "Tension";
+
+    html += '<div class="axis-card">' +
+      '<h3>' + esc(ax.axis) + ' <span style="font-size:13px; color:var(--or-chaud); font-weight:400;">(' + convergence + ' — moyenne ' + avgPct + '%)</span></h3>' +
+      '<div class="axis-mapping">' +
+      '<span class="axis-tag neo">NEO: ' + ax.neo.label + ' → ' + neoPct + '%</span>' +
+      '<span class="axis-tag tci">TCI: ' + ax.tci.label + ' → ' + tciPct + '%</span>';
+    ax.mmpi.forEach(function(m) {
+      html += '<span class="axis-tag mmpi">MMPI: ' + m.label + ' → ' + Math.round(mmpiS[m.dim]/MMPI.max*100) + '%</span>';
+    });
+    html += '</div><div class="axis-reading">' + esc(ax.reading) + '</div></div>';
+  });
+
+  el.innerHTML = html;
+}
+
+function renderDataTable(neoS, tciS, mmpiS) {
+  var html = '<table class="data-table"><thead><tr><th>Inventaire</th><th>Dimension</th><th>Score</th><th>Maximum</th><th>%</th></tr></thead><tbody>';
+  NEO.dims.forEach(function(d) { html += '<tr><td>NEO PI-R</td><td>' + esc(d.name) + '</td><td>' + neoS[d.key] + '</td><td>' + NEO.max + '</td><td>' + Math.round(neoS[d.key]/NEO.max*100) + '%</td></tr>'; });
+  TCI.dims.forEach(function(d) { html += '<tr><td>TCI-R</td><td>' + esc(d.name) + '</td><td>' + tciS[d.key] + '</td><td>' + TCI.max + '</td><td>' + Math.round(tciS[d.key]/TCI.max*100) + '%</td></tr>'; });
+  MMPI.dims.forEach(function(d) { html += '<tr><td>MMPI-2</td><td>' + esc(d.name) + '</td><td>' + mmpiS[d.key] + '</td><td>' + MMPI.max + '</td><td>' + Math.round(mmpiS[d.key]/MMPI.max*100) + '%</td></tr>'; });
+  html += "</tbody></table>";
+  document.getElementById("raw-table").innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// INTEGRATIVE READING
+// ═══════════════════════════════════════════
+function renderIntegrativeReading(neoS, tciS, mmpiS) {
+  var el = document.getElementById("integrative-reading");
+
+  function lvl(score, max) {
+    var p = score / max;
+    return p <= 0.43 ? "faible" : p <= 0.73 ? "modéré" : "élevé";
+  }
+  function pct(score, max) { return Math.round(score / max * 100); }
+
+  var nL = { O:lvl(neoS.O,30), C:lvl(neoS.C,30), E:lvl(neoS.E,30), A:lvl(neoS.A,30), N:lvl(neoS.N,30) };
+  var tL = { NS:lvl(tciS.NS,25), HA:lvl(tciS.HA,25), RD:lvl(tciS.RD,25), P:lvl(tciS.P,25), SD:lvl(tciS.SD,25), CO:lvl(tciS.CO,25), ST:lvl(tciS.ST,25) };
+  var mL = { BE:lvl(mmpiS.BE,25), RI:lvl(mmpiS.RI,25), RE:lvl(mmpiS.RE,25), IS:lvl(mmpiS.IS,25), AS:lvl(mmpiS.AS,25), RC:lvl(mmpiS.RC,25) };
+
+  var paragraphs = [];
+
+  // 1. Emotional stability
+  var emo = "Sur le plan de la <strong>stabilité émotionnelle</strong>, ";
+  if (nL.N === "élevé" && tL.HA === "élevé") {
+    emo += "le profil met en évidence une sensibilité émotionnelle marquée : le Névrosisme est élevé (" + neoS.N + "/30) et l’Évitement du danger est également élevé (" + tciS.HA + "/25). ";
+    if (mL.BE === "faible" || mL.RE === "faible") {
+      emo += "Cette configuration est corroborée par le MMPI-2, qui signale des difficultés sur le plan du bien-être émotionnel ou de la régulation. Ce faisceau converge vers un axe de vulnérabilité émotionnelle qui pourrait constituer une priorité de travail thérapeutique.";
+    } else {
+      emo += "Toutefois, le MMPI-2 révèle des ressources préservées en termes de bien-être et de régulation, ce qui suggère une réactivité émotionnelle qui ne compromet pas nécessairement le fonctionnement quotidien.";
+    }
+  } else if (nL.N === "faible" && tL.HA === "faible") {
+    emo += "le profil témoigne d’une bonne assise émotionnelle : le Névrosisme est faible (" + neoS.N + "/30) et l’Évitement du danger est bas (" + tciS.HA + "/25), ce qui indique une capacité à faire face aux incertitudes avec calme. ";
+    emo += mL.BE === "élevé" ? "Le MMPI-2 confirme un bien-être émotionnel solide." : "Le MMPI-2 apporte toutefois quelques nuances qui méritent exploration.";
+  } else {
+    emo += "les résultats dessinent un tableau nuancé : Névrosisme " + nL.N + " (" + neoS.N + "/30), Évitement du danger " + tL.HA + " (" + tciS.HA + "/25). Le MMPI-2 indique un bien-être émotionnel " + mL.BE + " et une régulation " + mL.RE + ". Cette configuration suggère des ressources partiellement mobilisées, avec des zones de fragilité situationnelle à explorer.";
+  }
+  paragraphs.push(emo);
+
+  // 2. Relational
+  var rel = "Concernant l’<strong>ouverture relationnelle</strong>, ";
+  var relHigh = (nL.E === "élevé" || nL.A === "élevé") && (tL.RD === "élevé" || tL.CO === "élevé");
+  var relLow = (nL.E === "faible") && (tL.RD === "faible");
+  if (relHigh) {
+    rel += "l’Extraversion " + nL.E + " (" + neoS.E + "/30) et l’Agréabilité " + nL.A + " (" + neoS.A + "/30), croisées avec la Dépendance à la récompense " + tL.RD + " (" + tciS.RD + "/25) et la Coopération " + tL.CO + " (" + tciS.CO + "/25), signalent un profil tourné vers les autres, sensible au lien et à l’approbation. ";
+    if (mL.RI === "élevé") {
+      rel += "Le MMPI-2 confirme des relations interpersonnelles de bonne qualité. L’enjeu sera de veiller à ce que cette ouverture ne se fasse pas au détriment de l’affirmation de soi.";
+    } else {
+      rel += "Toutefois, le MMPI-2 signale des relations interpersonnelles " + mL.RI + "es, ce qui pourrait indiquer un décalage entre le besoin de lien et la satisfaction relationnelle effective — un point à explorer en séance.";
+    }
+  } else if (relLow) {
+    rel += "le profil indique une tendance à l’autonomie relationnelle : Extraversion faible (" + neoS.E + "/30), Dépendance à la récompense faible (" + tciS.RD + "/25). La personne se ressource davantage dans la solitude et n’est pas portée par le besoin d’approbation.";
+  } else {
+    rel += "le profil est contrasté : Extraversion " + nL.E + " (" + neoS.E + "/30), Agréabilité " + nL.A + " (" + neoS.A + "/30), Dépendance à la récompense " + tL.RD + " (" + tciS.RD + "/25), Coopération " + tL.CO + " (" + tciS.CO + "/25), Relations interpersonnelles " + mL.RI + " au MMPI-2. Ces variations entre inventaires invitent à explorer d’éventuelles tensions internes entre besoin de lien et méfiance.";
+  }
+  paragraphs.push(rel);
+
+  // 3. Agency
+  var agency = "L’axe de l’<strong>autodétermination et de la maîtrise</strong> ";
+  if (nL.C === "élevé" && tL.SD === "élevé" && (mL.AS === "élevé" || mL.IS === "élevé")) {
+    agency += "apparaît comme un point fort : Conscienciosité élevée (" + neoS.C + "/30), Autodétermination élevée (" + tciS.SD + "/25), Persistance " + tL.P + " (" + tciS.P + "/25), conjuguées à une bonne Adaptation (" + mmpiS.AS + "/25) et une Image de soi " + mL.IS + " (" + mmpiS.IS + "/25). Ce faisceau traduit un fort sentiment d’agentivité et constitue un facteur de résilience.";
+  } else if (nL.C === "faible" && tL.SD === "faible") {
+    agency += "présente des scores plus bas : Conscienciosité faible (" + neoS.C + "/30), Autodétermination faible (" + tciS.SD + "/25). Ce profil peut refléter une difficulté à se structurer ou un sentiment de subir les événements plutôt que de les piloter. Le travail thérapeutique pourrait viser le renforcement du sentiment de compétence personnelle (Bandura, 1997).";
+  } else {
+    agency += "présente un profil nuancé : Conscienciosité " + nL.C + " (" + neoS.C + "/30), Autodétermination " + tL.SD + " (" + tciS.SD + "/25), Persistance " + tL.P + " (" + tciS.P + "/25), Adaptation " + mL.AS + " (" + mmpiS.AS + "/25), Image de soi " + mL.IS + " (" + mmpiS.IS + "/25). Ce tableau mixte suggère des capacités de maîtrise inégalement mobilisées selon les domaines de vie.";
+  }
+  paragraphs.push(agency);
+
+  // 4. Depth
+  var depth = "Enfin, l’axe de la <strong>sensibilité et de la profondeur</strong> ";
+  if (nL.O === "élevé" && tL.ST === "élevé") {
+    depth += "est fortement investi : Ouverture élevée (" + neoS.O + "/30) et Transcendance élevée (" + tciS.ST + "/25) témoignent d’une personne curieuse, en quête de sens, sensible à la beauté et à l’expérience intérieure. ";
+    if (mL.RC === "élevé") {
+      depth += "La bonne Connexion corps-esprit au MMPI-2 confirme une conscience corporelle développée. Cette richesse intérieure est une ressource thérapeutique précieuse.";
+    } else {
+      depth += "En revanche, la Connexion corps-esprit est " + mL.RC + " au MMPI-2, ce qui peut signaler que la vie intérieure riche ne s’accompagne pas d’une écoute corporelle aussi développée — un axe de travail possible par la pleine conscience ou la relaxation.";
+    }
+  } else if (nL.O === "faible" && tL.ST === "faible") {
+    depth += "est peu marqué : Ouverture faible (" + neoS.O + "/30) et Transcendance faible (" + tciS.ST + "/25). La personne s’appuie sur le concret, le tangible, le pratique. C’est une force de pragmatisme.";
+  } else {
+    depth += "est modérément investi : Ouverture " + nL.O + " (" + neoS.O + "/30), Transcendance " + tL.ST + " (" + tciS.ST + "/25), Connexion corps-esprit " + mL.RC + " (" + mmpiS.RC + "/25). Cette configuration intermédiaire reflète un rapport au sens et à l’intériorité en construction.";
+  }
+  paragraphs.push(depth);
+
+  // 5. Synthesis
+  var synth = "<strong>En synthèse</strong>, la mise en perspective des trois inventaires permet de dégager un portrait multidimensionnel. ";
+  var axisScores = [
+    { name:"Stabilité émotionnelle", pct: Math.round(((30-neoS.N)/30*100 + (25-tciS.HA)/25*100 + pct(mmpiS.BE,25) + pct(mmpiS.RE,25))/4) },
+    { name:"Ouverture relationnelle", pct: Math.round((pct(neoS.E,30) + pct(neoS.A,30) + pct(tciS.RD,25) + pct(tciS.CO,25) + pct(mmpiS.RI,25))/5) },
+    { name:"Autodétermination", pct: Math.round((pct(neoS.C,30) + pct(tciS.SD,25) + pct(tciS.P,25) + pct(mmpiS.AS,25) + pct(mmpiS.IS,25))/5) },
+    { name:"Sensibilité et profondeur", pct: Math.round((pct(neoS.O,30) + pct(tciS.ST,25) + pct(mmpiS.RC,25))/3) },
+  ];
+  axisScores.sort(function(a,b){return b.pct - a.pct;});
+  synth += "Les points d’appui les plus solides se situent du côté de " + axisScores[0].name.toLowerCase() + " (" + axisScores[0].pct + "%) et de " + axisScores[1].name.toLowerCase() + " (" + axisScores[1].pct + "%). ";
+  if (axisScores[3].pct < 45) {
+    synth += "L’axe " + axisScores[3].name.toLowerCase() + " (" + axisScores[3].pct + "%) apparaît comme la zone de vulnérabilité principale et pourrait orienter le travail thérapeutique. ";
+  }
+  synth += "Ce profil est une photographie à un instant donné. Il constitue une base de réflexion et de dialogue, et non un diagnostic. Les résultats prennent tout leur sens lorsqu’ils sont relus et discutés en séance, à la lumière de votre histoire personnelle.";
+  paragraphs.push(synth);
+
+  var html = '<h2 style="border-bottom-color:var(--sauge)">Lecture intégrative du profil</h2>' +
+    '<div class="info-box" style="margin-bottom:16px;">Cette synthèse croise les résultats des trois inventaires pour dégager les grandes lignes de votre profil. Elle est rédigée à titre indicatif et sera approfondie en séance.</div>';
+  paragraphs.forEach(function(p) {
+    html += '<p style="font-size:14px; line-height:1.7; color:var(--text-primary); margin:12px 0; text-align:justify;">' + p + '</p>';
+  });
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// EMAIL & PDF (native browser)
+// ═══════════════════════════════════════════
+function buildResultsText() {
+  var name = document.getElementById("sender-name").value.trim() || "Patient(e)";
+  var msg = document.getElementById("sender-message").value.trim();
+  var scores = window._lastScores;
+  if (!scores) return null;
+
+  var body = "Bonjour,\n\nVeuillez trouver ci-dessous les résultats des inventaires de personnalité complétés par " + name + ".\n\n";
+  body += "=== NEO PI-R (sur 30) ===\n";
+  NEO.dims.forEach(function(d) { body += d.name + " : " + scores.neo[d.key] + "/30\n"; });
+  body += "\n=== TCI-R (sur 25) ===\n";
+  TCI.dims.forEach(function(d) { body += d.name + " : " + scores.tci[d.key] + "/25\n"; });
+  body += "\n=== MMPI-2 (sur 25) ===\n";
+  MMPI.dims.forEach(function(d) { body += d.name + " : " + scores.mmpi[d.key] + "/25\n"; });
+  if (msg) { body += "\n--- Message ---\n" + msg + "\n"; }
+  body += "\nBien cordialement,\n" + name;
+  return body;
+}
+
+function showFeedback(text) {
+  var fb = document.getElementById("copy-feedback");
+  fb.textContent = text;
+  fb.style.display = "block";
+  setTimeout(function() { fb.style.display = "none"; }, 5000);
+}
+
+function sendByEmail() {
+  var scores = window._lastScores;
+  if (!scores) { alert("Veuillez d’abord générer le psychogramme."); return; }
+  var name = document.getElementById("sender-name").value.trim() || "Patient(e)";
+  var body = buildResultsText();
+  var subject = "Résultats des inventaires de personnalité — " + name;
+  var mailto = "mailto:contact@melodiepsychotherapie.fr?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  window.location.href = mailto;
+  showFeedback("Votre messagerie devrait s’ouvrir avec les résultats pré-remplis. Si ce n’est pas le cas, utilisez le bouton PDF ci-dessous.");
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderQuestions(NEO, "neo-items", "neo", "neo");
+renderQuestions(TCI, "tci-items", "tci", "tci");
+renderQuestions(MMPI, "mmpi-items", "mmpi", "mmpi");
+</script>
+</body>
+</html>
